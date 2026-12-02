@@ -1,0 +1,11 @@
+description: >-
+  Related posts for Japanese-language blogs. No dictionary, no dependencies.
+  Ranks posts by mutual proximity and makes it less likely that one series
+  fills the list. Optional Japanese sentence embeddings (requires
+  Transformers.js). Works with NexT's related_posts.
+link: https://github.com/tricksterzero/hexo-yukari
+tags:
+  - related
+  - japanese
+  - tf-idf
+  - embedding
