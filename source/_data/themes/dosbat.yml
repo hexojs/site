@@ -1,0 +1,11 @@
+description: A terminal-inspired knowledge base theme for engineers, featuring full-text search, documentation, grouped archives, bookmarks, and light and dark modes.
+link: https://github.com/dosbat/hexo-theme-dosbat
+preview: https://dosbat.com/
+tags:
+  - responsive
+  - documentation
+  - local_search
+  - dark
+  - terminal
+  - syntax_highlighting
+  - chinese
