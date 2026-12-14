@@ -27,7 +27,7 @@ jobs:
         env:
           CI: true
       - name: Comment PR
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           path: public/validate_theme.txt
       - uses: actions/github-script@v9
