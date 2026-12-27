@@ -28,15 +28,15 @@
     "hexo-uglify": "^2.0.0",
     "lunr": "2.3.9",
     "lunr-languages": "^1.20.0",
-    "sharp": "^0.34.2"
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
-    "eslint": "^9.39.1",
+    "eslint": "^10.6.0",
     "eslint-config-hexo": "^6.0.0",
     "husky": "^9.0.6",
     "imagemin-lint-staged": "^0.5.1",
-    "lint-staged": "^16.1.6",
-    "prettier": "3.8.3"
+    "lint-staged": "^17.0.8",
+    "prettier": "3.9.10"
   },
   "lint-staged": {
     "*.{png,jpeg,jpg,gif,svg}": [

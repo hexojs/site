@@ -1,0 +1,13 @@
+description: A paper-toned, typography-first theme with numbered post lists grouped by year, sections, a tag graph, a table of contents beside the text, and Simplified Chinese, Traditional Chinese and English copies of the site.
+link: https://github.com/xnervwang/hexo-theme-sphene
+preview: https://xnerv.wang/en/
+tags:
+  - responsive
+  - one_column
+  - light
+  - typography
+  - i18n
+  - search
+  - mathjax
+  - 中文
+  - English
