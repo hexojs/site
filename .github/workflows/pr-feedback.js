@@ -18,13 +18,16 @@ function diagnostic({ type, filename, width, height }) {
   }
 }
 
-function failureMessage() {
+async function failureMessage() {
   const fallback = '❌ Tester failed. See the workflow run for details.';
   const report = path.join(process.env.RUNNER_TEMP, 'theme-errors', 'validate_theme.json');
+  let file;
   try {
-    const stat = fs.lstatSync(report);
+    const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
+    file = await fs.promises.open(report, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    const stat = await file.stat();
     if (!stat.isFile() || stat.size > 65536) return fallback;
-    const errors = JSON.parse(fs.readFileSync(report, 'utf8'));
+    const errors = JSON.parse(await file.readFile('utf8'));
     if (!Array.isArray(errors) || !errors.length) return fallback;
     const lines = errors.slice(0, 10).map(diagnostic);
     if (lines.some(line => !line)) return fallback;
@@ -32,6 +35,8 @@ function failureMessage() {
   } catch {
     // Installation, lint or build failures may have no report.
     return fallback;
+  } finally {
+    if (file) await file.close();
   }
 }
 
@@ -69,7 +74,7 @@ module.exports = async ({ github, context, core }) => {
     onlyUpdate = !isTheme;
     message = isTheme ? '✅ Theme thumbnails validation completed.' : '✅ Tester passed.';
   } else {
-    message = failureMessage();
+    message = await failureMessage();
   }
 
   core.setOutput('only_update', onlyUpdate);

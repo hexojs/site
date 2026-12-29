@@ -43,7 +43,7 @@ jobs:
             await require('./.github/workflows/pr-feedback.js')({ github, context, core });
       - name: Update validation comment
         if: steps.feedback.outputs.number
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3
         with:
           number_force: ${{ steps.feedback.outputs.number }}
           message: ${{ steps.feedback.outputs.message }}
