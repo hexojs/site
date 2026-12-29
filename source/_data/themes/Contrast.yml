@@ -1,0 +1,9 @@
+description: A minimalist blog theme with dark mode, local search, KaTeX and full-text RSS and Atom feeds.
+link: https://github.com/niklasbuschmann/contrast-hexo
+preview: https://niklasbuschmann.github.io/contrast-hexo-demo/
+tags:
+  - minimal
+  - responsive
+  - dark_mode
+  - search
+  - katex
