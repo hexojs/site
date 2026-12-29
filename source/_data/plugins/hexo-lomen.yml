@@ -1,0 +1,6 @@
+description: Adds the cookie-free Lomen Analytics script to every page. Needs a Lomen account.
+link: https://github.com/MrBananKaka123/hexo-lomen
+tags:
+  - analytics
+  - cookieless
+  - statistics
