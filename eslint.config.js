@@ -13,6 +13,10 @@ module.exports = [
     }
   },
   {
+    files: ['.github/workflows/pr-feedback*.js'],
+    settings: { node: { version: '>=24' } }
+  },
+  {
     ignores: ['public', 'themes/navy/source/js/vendor', '.husky']
   }
 ];
