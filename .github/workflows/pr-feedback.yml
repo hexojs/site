@@ -1,0 +1,55 @@
+name: PR Feedback
+
+on:
+  workflow_run:
+    workflows: [Tester]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  feedback:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/tester.yml' &&
+      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+    concurrency: feedback-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      # Only load the feedback code and label rules from the default branch.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Read thumbnail errors if available
+        continue-on-error: true
+        if: github.event.workflow_run.conclusion == 'failure'
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: theme-errors-${{ github.event.workflow_run.run_attempt }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/theme-errors
+      - name: Resolve the current PR and prepare feedback
+        id: feedback
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await require('./.github/workflows/pr-feedback.js')({ github, context, core });
+      - name: Update validation comment
+        if: steps.feedback.outputs.number
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          number_force: ${{ steps.feedback.outputs.number }}
+          message: ${{ steps.feedback.outputs.message }}
+          only_update: ${{ steps.feedback.outputs.only_update }}
+      - name: Label PR
+        if: '!cancelled() && steps.feedback.outputs.number'
+        uses: actions/labeler@v7
+        with:
+          pr-number: ${{ steps.feedback.outputs.number }}

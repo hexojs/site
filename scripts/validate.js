@@ -16,8 +16,7 @@ function difference(setA, setB) {
 }
 
 async function validateTheme() {
-  const message = [];
-  let isValidationPassed = true;
+  const errors = [];
 
   const themeData = hexo.locals.get('data').themes;
   const themes = new Set();
@@ -31,18 +30,14 @@ async function validateTheme() {
 
   for (const filename of screenshots) {
     if (!filename.endsWith('.png')) {
-      message.push(`❌ The theme thumbnail "${filename}" is not a png image.`);
-      isValidationPassed = false;
+      errors.push({ type: 'format', filename });
     }
 
     const screenshot = join(screenshotsPath, filename);
 
     const { width, height } = await sharp(screenshot).metadata();
     if (width !== 800 || height !== 500) {
-      message.push(
-        `❌ The theme thumbnail "${filename}" is not sized in 800x500 (got ${width}x${height}).`
-      );
-      isValidationPassed = false;
+      errors.push({ type: 'size', filename, width, height });
     }
   }
 
@@ -51,24 +46,16 @@ async function validateTheme() {
   const diffThemesScreenshots = difference(themes, screenshots);
   const diffScreenshotsThemes = difference(screenshots, themes);
 
-  if (diffThemesScreenshots.size > 0) {
-    message.push(`❌ Theme screenshots not found: ${Array.from(diffThemesScreenshots)}.`);
-    isValidationPassed = false;
+  for (const name of diffThemesScreenshots) {
+    errors.push({ type: 'missing', filename: name + '.png' });
   }
-  if (diffScreenshotsThemes.size > 0) {
-    message.push(`❌ Theme screenshots not removed: ${Array.from(diffScreenshotsThemes)}.`);
-    isValidationPassed = false;
-  }
-
-  if (!isValidationPassed) {
-    message.push('❌ Theme thumbnails validation failed.');
-  } else {
-    message.push('✅ Theme thumbnails validation completed.');
+  for (const name of diffScreenshotsThemes) {
+    errors.push({ type: 'extra', filename: name + '.png' });
   }
 
   return {
-    path: 'validate_theme.txt',
-    data: message.join('\n')
+    path: 'validate_theme.json',
+    data: JSON.stringify(errors)
   };
 }
 

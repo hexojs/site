@@ -1,23 +1,23 @@
 name: Tester
 
-on: pull_request_target
+on: pull_request
 
 permissions:
   contents: read
 
 jobs:
   tester:
-    permissions:
-      contents: read  # for actions/checkout to fetch code
-      pull-requests: write  # for marocchino/sticky-pull-request-comment to create or update PR comment
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
-          allow-unsafe-pr-checkout: true
+          persist-credentials: false
       - name: Use Node.js
         uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test PR feedback
+        run: node --test .github/workflows/pr-feedback.test.js
       - name: Install Dependencies
         run: npm install
       - name: Lint
@@ -26,15 +26,19 @@ jobs:
         run: npm run build
         env:
           CI: true
-      - name: Comment PR
-        uses: marocchino/sticky-pull-request-comment@v3
+      - name: Check theme thumbnails
+        id: thumbnails
+        run: |
+          node <<'NODE'
+          const errors = require('./public/validate_theme.json');
+          if (!Array.isArray(errors) || errors.length) {
+            console.error(JSON.stringify(errors, null, 2));
+            process.exitCode = 1;
+          }
+          NODE
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.thumbnails.outcome == 'failure'
         with:
-          path: public/validate_theme.txt
-      - uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs');
-            const fileContent = fs.readFileSync('public/validate_theme.txt', 'utf8');
-            if (fileContent.includes('❌')) {
-              core.setFailed('Validation failed!')
-            }
+          name: theme-errors-${{ github.run_attempt }}
+          path: public/validate_theme.json
+          retention-days: 1
