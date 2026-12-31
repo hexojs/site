@@ -1,4 +1,4 @@
-description: A minimal, responsive Hexo theme focused on comfortable reading, with dark mode and search.
+description: A lightweight theme for personal blogs with responsive typography, dark mode, local search and a built-in table of contents.
 link: https://github.com/twhao/hexo-theme-milo
 preview: https://demo.tanwenhao.com
 
@@ -8,3 +8,5 @@ tags:
   - two_columns
   - dark_mode
   - search
+  - toc
+  - lightbox
