@@ -1,0 +1,6 @@
+description: Read a web page when the site is built and put its main text into a post. Uses the Automatio API, a paid service with free credits.
+link: https://github.com/automatio-co/automatio-frameworks/tree/main/packages/hexo
+tags:
+  - tag
+  - content
+  - web
